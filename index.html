@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis finanzas</title>
+<meta name="description" content="Anotar gastos e ingresos en guaraníes: monto, concepto y listo.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d6284b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--out:#d6284b;--out2:#a81436;--in:#12824b;--in2:#0a5c34;--wine:#430a1f;--wine2:#651431;--sun:#ffc93c;
+--bg:light-dark(#f6eef0,#170a10);--card:light-dark(#fff,#2a1820);--key:light-dark(#fff,#3a2730);--key2:light-dark(#e6d6db,#241219);--ink:light-dark(#2a0712,#fff3f5);--dim:light-dark(#6f4c57,#c9a9b3);--line:light-dark(#ecdde1,#3c2630);--outi:light-dark(#b81c3d,#ff93a8);--ini:light-dark(#0c6237,#6fe0a4);
+--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}@media(display-mode:standalone){html,body{height:100vh}}
+body{touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg.i{width:1em;height:1em;fill:currentColor;display:block;flex:none}
+h1,h2,p{margin:0}h2{font-size:19px;font-weight:700}
+[hidden]{display:none!important}
+main{flex:1;min-height:0;display:grid}
+main>section{grid-area:1/1;min-height:0;visibility:hidden;overflow-y:auto;overscroll-behavior:contain}
+main>section.on{visibility:visible}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 8px calc(4px + var(--bot))}
+nav button{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:48px;font-size:13px;font-weight:600;color:var(--dim);border-radius:14px}
+nav svg{font-size:23px}nav button.on{color:var(--outi)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="main">
+
+<style>
+#cargar{display:flex;flex-direction:column;overflow:hidden!important}
+.field{position:relative;flex:1;min-height:0;overflow:hidden;color:#fff;background:linear-gradient(165deg,var(--out),var(--out2));padding:calc(12px + var(--top)) 16px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border-radius:0 0 28px 28px}
+.field::before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,var(--in),var(--in2));opacity:0;transition:opacity .18s}
+.ing .field::before{opacity:1}
+.field>*{position:relative}
+.field .lace{position:absolute;right:-110px;top:50%;width:400px;height:400px;margin-top:-200px;stroke:#fff;fill:none;opacity:.16}
+.row{display:flex;align-items:center;gap:8px}
+.seg{display:flex;background:#0003;border-radius:22px;padding:3px;margin-right:auto}
+.seg button{padding:0 15px;height:38px;border-radius:19px;font-weight:700;color:#fff}
+.seg [aria-pressed=true]{background:#fff;color:var(--out2)}.ing .seg [aria-pressed=true]{color:var(--in2)}
+.chip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;padding:0 13px;border-radius:22px;background:#0003;color:#fff;font-weight:600;font-size:15px}
+.chip.set{background:var(--sun);color:#2a0712}.chip svg{font-size:19px}
+.chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0}
+.chip input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.amount{text-align:center;line-height:1.05}
+.amount b{display:block;font-size:var(--fs,62px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amount b i{font-style:normal;font-weight:600;font-size:.6em;opacity:.8;margin-right:.18em;vertical-align:.18em}
+.amount small{display:block;font-size:15px;margin-top:5px;min-height:20px;color:#fff}
+.nudge{animation:nudge .32s}@keyframes nudge{25%{transform:translateX(-9px)}60%{transform:translateX(8px)}85%{transform:translateX(-4px)}}
+.pop{animation:pop .2s}@keyframes pop{40%{transform:scale(1.08)}}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.quick button{height:40px;border-radius:14px;background:#ffffff2e;color:#fff;font-weight:700;font-size:15px}
+.quick button:active{background:#fff6}
+.concepts{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,1fr);grid-auto-columns:calc((100% - 24px)/4.35);gap:6px 4px;overflow-x:auto;padding:12px 12px 4px;scrollbar-width:none;overscroll-behavior-x:contain;flex:none}
+.concepts::-webkit-scrollbar{display:none}
+.con{display:grid;justify-items:center;align-content:center;gap:4px;padding:3px 2px;border-radius:16px;font-size:13px;font-weight:600;line-height:1.15}
+.con span,.badge{display:grid;place-items:center;border-radius:50%;background:var(--c);color:#2a0712}
+.con span{width:clamp(38px,6.2vh,48px);height:clamp(38px,6.2vh,48px);font-size:clamp(20px,3.2vh,25px);transition:transform .08s}
+.con em{font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.con:active span{transform:scale(.88)}.con.add span{background:var(--key2);color:var(--ink)}
+.ready .con:not(.add) span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px 12px 10px;flex:none}
+.pad button{height:clamp(40px,7.2vh,58px);border-radius:16px;background:var(--key);font-size:27px;font-weight:600;display:grid;place-items:center;box-shadow:0 1px 0 var(--line);touch-action:none}
+.pad button.dn{background:var(--sun);color:#2a0712}.pad .soft{background:var(--key2);font-size:22px}
+</style>
+<section id="cargar" class="on" aria-label="Cargar">
+  <div class="field">
+    <svg class="lace" viewBox="-170 -170 340 340" aria-hidden="true"></svg>
+    <div class="row">
+      <div class="seg"><button id="bo" aria-pressed="true">Gasto</button><button id="bi" aria-pressed="false">Ingreso</button></div>
+      <label class="chip" id="dchip"><svg class="i"><use href="#calendar-blank"/></svg><span id="dlab">Hoy</span><input type="date" id="fdate" aria-label="Fecha"></label>
+      <button class="chip" id="nchip" aria-label="Agregar nota"><svg class="i"><use href="#note-pencil"/></svg></button>
+    </div>
+    <div class="amount" id="amount"><b id="num"><i>₲</i>0</b><small id="sub" role="status"></small></div>
+    <div class="quick" id="quick"></div>
+  </div>
+  <div class="concepts" id="concepts"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<style>
+.hero{background:linear-gradient(170deg,var(--wine2),var(--wine));color:#fff;padding:calc(10px + var(--top)) 16px 20px;border-radius:0 0 28px 28px}
+.months{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:auto}
+.months button{width:44px;height:44px;display:grid;place-items:center;font-size:21px;border-radius:50%;background:#fff2;color:inherit}
+.months button:disabled{opacity:.3}.months h1{font-size:21px;font-weight:700}
+.rose{position:relative;width:min(100%,370px);margin:6px auto 0;aspect-ratio:1;touch-action:pan-y}
+.rose svg{width:100%;height:100%;display:block;overflow:visible}
+.mid{position:absolute;inset:29%;display:grid;align-content:center;text-align:center;pointer-events:none;line-height:1.15;font-size:13px;gap:2px}
+.mid b{font-size:25px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.cap{text-align:center;font-size:14px;color:#f3cfd9;max-width:34ch;margin:2px auto 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:16px auto 0}
+.two div{background:#fff1;border-radius:18px;padding:11px 14px}.two small{font-size:14px;color:#f3cfd9;display:block}.two b{font-size:20px;font-variant-numeric:tabular-nums}
+.body{padding:22px 16px 30px;display:grid;gap:28px;max-width:620px;margin:auto}
+.block{display:grid;gap:12px}.dim{color:var(--dim)}.r{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:var(--c,var(--out))}
+.badge{width:40px;height:40px;font-size:21px;flex:none}
+.cat{display:grid;grid-template-columns:40px 1fr auto;gap:5px 12px;align-items:center;width:100%;text-align:left}
+.cat .badge{grid-row:span 2}.cat b{font-weight:600}.cat .bar{grid-column:2/4}.cat small{color:var(--dim);font-size:13px;font-weight:400;margin-left:6px}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:170px}
+.six button{display:grid;grid-template-rows:1fr auto;gap:6px;font-size:14px;font-weight:600;color:var(--dim)}
+.six span{display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:2px solid var(--line)}
+.six i{width:40%;max-width:18px;border-radius:5px 5px 0 0;background:var(--out)}.six i+i{background:var(--in)}
+.six .on{color:var(--ink)}.key{display:flex;gap:16px;font-size:14px;color:var(--dim)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.go{min-height:50px;border-radius:16px;background:var(--out);color:#fff;font-weight:700;padding:0 20px}
+.go.alt{background:var(--key2);color:var(--ink)}
+</style>
+<section id="resumen" aria-label="Resumen">
+  <div class="hero">
+    <div class="months"><button data-m="-1" aria-label="Mes anterior"><svg class="i"><use href="#caret-left"/></svg></button><h1 class="mname"></h1><button data-m="1" aria-label="Mes siguiente"><svg class="i"><use href="#caret-right"/></svg></button></div>
+    <div class="rose" id="rose"><svg viewBox="-170 -170 340 340" role="img" aria-label="Gasto de cada día del mes"></svg><div class="mid" id="mid"></div></div>
+    <p class="cap" id="cap"></p>
+    <div class="two" id="two"></div>
+  </div>
+  <div class="body" id="rbody"></div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:1;background:var(--bg);padding:calc(10px + var(--top)) 16px 10px}
+.top .months button{background:var(--key2)}
+.find{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;margin:10px auto 0;max-width:620px;color:var(--dim)}
+.find input{flex:1;border:0;background:none;height:46px;outline-offset:-3px;color:var(--ink)}
+.list{padding:0 16px 30px;max-width:652px;margin:auto}
+.day{display:flex;justify-content:space-between;padding:16px 4px 7px;font-size:15px;font-weight:600;color:var(--dim)}
+.mov{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);padding:10px 14px;min-height:62px;border-bottom:1px solid var(--line)}
+.day+.mov{border-radius:18px 18px 0 0}.mov.z{border-radius:0 0 18px 18px;border:0}.day+.mov.z{border-radius:18px}
+.mov div{flex:1}.mov p{font-weight:600}.mov small{display:block;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mov b{font-variant-numeric:tabular-nums;white-space:nowrap}.mov .in,.in{color:var(--ini)}
+.empty{text-align:center;padding:50px 20px;display:grid;gap:14px;justify-items:center;color:var(--dim)}.empty svg{font-size:52px;color:var(--out)}
+</style>
+<section id="lista" aria-label="Movimientos">
+  <div class="top"><div class="months"><button data-m="-1" aria-label="Mes anterior"><svg class="i"><use href="#caret-left"/></svg></button><h1 class="mname"></h1><button data-m="1" aria-label="Mes siguiente"><svg class="i"><use href="#caret-right"/></svg></button></div>
+  <div class="find"><svg class="i"><use href="#magnifying-glass"/></svg><input id="q" type="search" placeholder="Buscar concepto, nota o monto" aria-label="Buscar" autocomplete="off"></div></div>
+  <div class="list" id="movs"></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 6px}
+.inp{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.q4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.q4 .inp{padding:0 8px;text-align:center}
+label.f{display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--dim)}label.f input{color:var(--ink);font-size:17px}
+dialog{border:0;padding:20px 18px calc(18px + var(--bot));background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;max-height:92%;margin:auto auto 0;border-radius:28px 28px 0 0;overflow-y:auto}
+dialog[open]{animation:up .2s}@keyframes up{from{transform:translateY(40px);opacity:.3}}
+dialog::backdrop{background:#1d0410a6}
+dialog form{display:grid;gap:14px}.pick{display:flex;gap:8px;overflow-x:auto;padding:5px}.pick button{flex:none}
+.pick .badge[aria-pressed=true],.icons [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;justify-items:center;padding:5px}
+.icons button{width:44px;height:44px;border-radius:50%;background:var(--key2);display:grid;place-items:center;font-size:22px}
+textarea.inp{height:110px;padding:12px 14px;resize:none}.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(68px + var(--bot));max-width:480px;margin:auto;background:#2a0712;color:#fff;border-radius:18px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;min-height:54px;box-shadow:0 8px 26px #0006;z-index:5;animation:up .18s;font-weight:600}
+.up .toast{bottom:auto;top:calc(6px + var(--top));animation:none}@media(min-width:900px){.up .toast{right:auto;width:396px}}.toast span{flex:1}.toast button{color:#2a0712;background:var(--sun);font-weight:700;height:44px;padding:0 14px;border-radius:14px}
+@media(min-width:900px){main{grid-template-columns:420px 1fr}#cargar{visibility:visible;border-right:1px solid var(--line)}main>section:not(#cargar){grid-column:2}nav{grid-template-columns:repeat(4,130px);justify-content:center}}
+@media(max-height:560px){.quick{display:none}.field{flex:1 0 128px}}
+</style>
+<section id="ajustes" aria-label="Ajustes">
+  <div class="top"><h1 style="font-size:28px;max-width:620px;margin:auto">Ajustes</h1></div>
+  <div class="body" style="padding-top:8px">
+    <div class="block"><h2>Conceptos de gasto</h2><div class="tiles" id="co"></div></div>
+    <div class="block"><h2>Conceptos de ingreso</h2><div class="tiles" id="ci"></div></div>
+    <div class="block"><h2>Presupuesto del mes</h2><label class="f" for="budget">Cuánto quieres gastar como máximo<input class="inp" id="budget" inputmode="numeric" placeholder="Sin límite" autocomplete="off"></label></div>
+    <div class="block"><h2>Montos rápidos</h2><div class="q4" id="q4"></div></div>
+    <button class="go" id="savecfg">Guardar ajustes</button>
+    <div class="block" id="inst" hidden><h2>Instalar en el iPhone</h2><p class="dim">En Safari toca Compartir y después "Agregar a inicio". Instálala antes de cargar: la app instalada guarda sus datos aparte de Safari.</p></div>
+    <div class="block"><h2>Traer del widget</h2><p class="dim">En el widget toca Pasar, copia las cargas y pégalas aquí. Nada se duplica.</p><button class="go alt" id="paste">Pegar cargas del widget</button></div>
+    <div class="block"><h2>Tus datos</h2><p class="dim" id="datainfo"></p><div class="acts"><button class="go" id="copy">Guardar copia</button><button class="go alt" id="rest">Restaurar</button></div><input type="file" id="file" accept=".json,application/json" aria-label="Archivo de la copia" hidden><button class="go alt" id="csv">Exportar a Excel (CSV)</button></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="icons.js"></script>
+<script src="datos.js"></script>
+<script>
+{
+// ---------- utilidades ----------
+const $ = id => document.getElementById(id), all = (q, r = document) => [...r.querySelectorAll(q)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#${esc(n)}"/></svg>`;
+const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const p2 = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, today = () => ymd(new Date());
+const back = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() - n); return ymd(t); };
+const addM = (ym, n) => { const [y, m] = ym.split("-").map(Number), d = new Date(y, m - 1 + n, 1, 12); return ymd(d).slice(0, 7); };
+const daysIn = ym => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+const mname = ym => MES[+ym.slice(5) - 1];
+const grp = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, "."), gs = n => (n < 0 ? "−" : "") + "₲\u00a0" + grp(n);
+const short = n => { const a = Math.abs(n), s = n < 0 ? "−" : ""; return a >= 999500 ? s + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2).replace(/\.?0+$/, m => m.includes(".") ? "" : m).replace(".", ",") + " M" : a >= 1e3 ? s + Math.round(a / 1e3) + " mil" : s + a; };
+const digits = s => Math.min(MAX, Number(String(s).replace(/\D/g, "")) || 0);
+const dayName = d => { const t = today(); if (d === t) return "Hoy"; if (d === back(t, 1)) return "Ayer"; const x = new Date(d + "T12:00"), w = DIA[x.getDay()]; return w[0].toUpperCase() + w.slice(1) + " " + x.getDate() + (d.slice(0, 4) === t.slice(0, 4) ? "" : " " + MES[x.getMonth()].slice(0, 3) + " " + x.getFullYear()); };
+const sum = (l, f = m => m.a) => l.reduce((s, m) => s + f(m), 0);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const MAX = 999999999, installed = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
+let lastCopy = store.get("mf-copy", "");
+
+// ---------- conceptos y estado ----------
+const COL = ["#f2656b", "#ff9f1c", "#ffc93c", "#2ec4a0", "#4aa8f5", "#9d83f5", "#f47fbd", "#7ed04f", "#35c3d8", "#c79f7a"];
+const BASE = [["super", "Súper", "o", "shopping-cart", 1], ["combustible", "Nafta", "o", "gas-pump", 0], ["comida", "Comida", "o", "fork-knife", 2], ["casa", "Casa", "o", "house", 4], ["luz", "Luz", "o", "lightning", 5], ["agua", "Agua", "o", "drop", 8], ["internet", "Internet", "o", "wifi-high", 3], ["salud", "Salud", "o", "heartbeat", 6], ["ropa", "Ropa", "o", "t-shirt", 9], ["salidas", "Salidas", "o", "film-slate", 7], ["sueldo", "Sueldo", "i", "money", 3], ["ventas", "Ventas", "i", "storefront", 2], ["servicios", "Servicios", "i", "briefcase", 4], ["cobros", "Cobros", "i", "hand-coins", 1]].map(([id, n, x, i, c]) => ({ id, n, x, i, c }));
+const ETC = { o: { id: "varios", n: "Varios", i: "dots-three-circle", c: 9, x: "o" }, i: { id: "otros", n: "Otros", i: "plus-circle", c: 8, x: "i" } };
+const CICONS = ["shopping-cart", "gas-pump", "fork-knife", "house", "lightning", "drop", "wifi-high", "heartbeat", "bus", "car", "t-shirt", "graduation-cap", "gift", "film-slate", "paw-print", "wrench", "phone", "coffee", "barbell", "baby", "airplane", "receipt", "credit-card", "money", "briefcase", "storefront", "bed", "camera", "hand-coins", "trophy", "piggy-bank", "person-simple-run", "megaphone"];
+const cached = store.get("mf-cache", {});
+let cfg = { con: BASE, budget: 0, quick: [10000, 20000, 50000, 100000], ...cached.cfg }, cfgReady = false, heard = false, trouble = "";
+let rows = new Map((cached.rows ?? []).map(m => [m.id, m])), older = new Map(), out = store.get("mf-out", {}), db = null;
+const WINDOW = addM(today().slice(0, 7), -12) + "-01", asked = new Set();
+let D = { x: "o", a: 0, date: null, note: "" }, tab = "cargar", ym = today().slice(0, 7), sel = null, order = null;
+const con = m => cfg.con.find(c => c.id === m.c) ?? Object.values(ETC).find(c => c.id === m.c) ?? { id: m.c, n: m.cn ?? "Sin concepto", i: "receipt", c: 9 };
+const color = c => COL[c.c] ?? COL[9];
+let memo = null;
+const movs = () => memo ??= [...new Map([...older, ...rows, ...Object.entries(out)]).values()].filter(Boolean).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.t - a.t);
+const ofMonth = k => movs().filter(m => m.d.startsWith(k));
+
+// ---------- guardar: primero en pantalla, después en el teléfono ----------
+// "out" es lo que falta confirmar: { id: movimiento, o null si se borró }. Sobrevive si se cierra la página.
+let busy = false, wait = 1000, since = 0;
+const keep = () => store.set("mf-out", out);
+const put = (id, m) => { out[id] = m; memo = null; since ||= Date.now(); keep(); flush(); };
+async function flush() {
+  if (busy || !db) return; busy = true;
+  for (const id of Object.keys(out)) {
+    const m = out[id];
+    try {
+      const ref = db.doc("movs/" + id); m ? await ref.set(m) : await ref.delete();
+      if (out[id] === m) { delete out[id]; (m ? rows.set(id, m) : rows.delete(id), older.delete(id)); memo = null; }
+      wait = 1000; trouble = "";
+    } catch (e) {
+      trouble = e?.code === "quota_exceeded" ? "El teléfono no tiene espacio" : "No se pudo escribir";
+      setTimeout(flush, wait = Math.min(wait * 2, 30000)); break;
+    }
+  }
+  busy = false; keep(); if (!Object.keys(out).length) since = 0; cache(); sub();
+  if (Object.keys(out).length && !trouble) flush();
+}
+let ct; const cache = () => { clearTimeout(ct); ct = setTimeout(() => store.set("mf-cache", { cfg, rows: [...rows.values()] }), 400); };
+async function saveCfg(next, msg) {
+  if (!cfgReady) { toast("Aún estoy abriendo tus datos. Prueba en un momento."); return false; }
+  const was = cfg; cfg = { ...cfg, ...next }; order = null; draw();
+  try { await db.doc("cfg/main").set({ con: cfg.con, budget: cfg.budget, quick: cfg.quick }); cache(); if (msg) toast(msg); return true; }
+  catch { cfg = was; order = null; draw(); toast("No se pudo guardar en el teléfono."); return false; }
+}
+
+// ---------- cargar ----------
+const lace = (n, r0, r1) => { let s = ""; for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI; s += `M${(r0 * Math.cos(a)).toFixed(1)} ${(r0 * Math.sin(a)).toFixed(1)}L${(r1 * Math.cos(a)).toFixed(1)} ${(r1 * Math.sin(a)).toFixed(1)}`; } return s; };
+const scallop = (n, r, h) => { let s = ""; for (let k = 0; k <= n; k++) { const a = k / n * 2 * Math.PI, b = (k - .5) / n * 2 * Math.PI, P = (q, z) => (z * Math.cos(q)).toFixed(1) + " " + (z * Math.sin(q)).toFixed(1); s += k ? `Q${P(b, r + h)} ${P(a, r)}` : `M${P(a, r)}`; } return s; };
+document.querySelector(".lace").innerHTML = `<path d="${lace(48, 26, 150)}"/><path stroke-width="2" d="${scallop(12, 26, 12)}${scallop(24, 56, 14)}${scallop(24, 84, -14)}${scallop(24, 112, 18)}${scallop(48, 150, 18)}"/><circle r="70"/><circle r="98"/><circle r="130"/>`;
+const ranked = x => { // los más usados primero; el orden no cambia mientras se carga, para no mover los botones
+  order ??= { o: null, i: null };
+  if (!order[x]) { const u = {}, now = Date.now(); for (const m of movs()) if (m.x === x) u[m.c] = (u[m.c] ?? 0) + 2 ** (-Math.max(0, now - m.t) / 2592e6);
+    order[x] = cfg.con.filter(c => c.x === x && !c.off).map(c => c.id).sort((a, b) => (u[b] ?? 0) - (u[a] ?? 0)); }
+  return [...order[x].map(id => cfg.con.find(c => c.id === id)).filter(Boolean), ETC[x]]; };
+const tile = (c, attr) => `<button class="con" style="--c:${color(c)}" ${attr}="${esc(c.id)}"><span>${ic(c.i)}</span><em>${esc(c.n)}</em></button>`;
+const addTile = x => `<button class="con add" data-new="${x}"><span>${ic("plus")}</span><em>Nuevo</em></button>`;
+let hint = "", ht;
+function sub() {
+  const n = Object.keys(out).length, day = D.date ?? today(), tot = sum(movs().filter(m => m.d === day && m.x === D.x));
+  $("sub").textContent = hint || (n && since && Date.now() - since > 4000 ? (trouble || "Guardando") + ": " + n + (n > 1 ? " cargas esperan" : " carga espera") + " para guardarse" : D.a ? (D.note ? "“" + D.note + "” · " : "") + "Toca un concepto para guardar" : tot ? `${dayName(day)}: ${gs(tot)} en ${D.x === "o" ? "gastos" : "ingresos"}` : "Escribe el monto");
+}
+function amount() {
+  const s = grp(D.a); $("num").lastChild.data = s; $("amount").style.setProperty("--fs", s.length > 9 ? "46px" : s.length > 7 ? "54px" : "62px");
+  $("cargar").classList.toggle("ready", D.a > 0); hint = ""; sub();
+}
+function entry() {
+  $("cargar").classList.toggle("ing", D.x === "i"); $("bo").setAttribute("aria-pressed", D.x === "o"); $("bi").setAttribute("aria-pressed", D.x === "i");
+  const d = D.date ?? today(); $("dlab").textContent = dayName(d); $("dchip").classList.toggle("set", d !== today()); $("fdate").value = d; $("fdate").max = today(); $("nchip").classList.toggle("set", !!D.note);
+  $("quick").innerHTML = cfg.quick.map(a => `<button data-a="${+a}">${esc(short(+a))}</button>`).join("");
+  $("concepts").innerHTML = ranked(D.x).map(c => tile(c, "data-c")).join("") + addTile(D.x); amount();
+}
+const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+function press(k) { const a = k === "<" ? Math.floor(D.a / 10) : Number(String(D.a) + k); if (a <= MAX) { D.a = a; amount(); } else again($("num"), "nudge"); }
+$("pad").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "<"].map(k => `<button data-k="${k}"${k === "<" ? ' class="soft" aria-label="Borrar"' : ""}>${k === "<" ? ic("backspace") : k}</button>`).join("");
+let hold; // el número entra al apoyar el dedo, no al levantarlo
+$("pad").addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b || e.button) return; e.preventDefault(); b.classList.add("dn"); setTimeout(() => b.classList.remove("dn"), 90); press(b.dataset.k); clearTimeout(hold); if (b.dataset.k === "<") hold = setTimeout(() => { D.a = 0; amount(); }, 450); });
+for (const x of ["pointerup", "pointercancel"]) addEventListener(x, () => clearTimeout(hold));
+$("pad").addEventListener("click", e => { const b = e.target.closest("button"); if (b && e.detail === 0) press(b.dataset.k); });
+addEventListener("keydown", e => { if ($("dlg").open || /INPUT/.test(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || (tab !== "cargar" && innerWidth < 900)) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("<"); });
+$("quick").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const a = D.a + +b.dataset.a; if (a <= MAX) { D.a = a; amount(); again($("num"), "pop"); } });
+$("bo").onclick = () => { D.x = "o"; entry(); }; $("bi").onclick = () => { D.x = "i"; entry(); };
+$("fdate").onchange = e => { const v = e.target.value; D.date = !v || v >= today() ? null : v; entry(); };
+$("nchip").onclick = () => { dialog(`<form><h2>Nota</h2><input class="inp" id="nota" maxlength="80" placeholder="Ej.: cumpleaños de mamá" aria-label="Nota" autocomplete="off" value="${esc(D.note)}"><div class="acts"><button type="button" class="go alt" data-x>Cancelar</button><button class="go">Listo</button></div></form>`, () => { D.note = $("nota").value.trim(); entry(); }); $("nota").focus(); };
+$("concepts").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; if (b.dataset.new) return editCon(null, b.dataset.new);
+  if (!D.a) { hint = "Primero escribe el monto"; sub(); again($("num"), "nudge"); clearTimeout(ht); ht = setTimeout(() => { hint = ""; sub(); }, 1800); return; }
+  const c = con({ c: b.dataset.c }), now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 7);
+  const m = { id, d: D.date ?? today(), t: now, a: D.a, x: D.x, c: c.id, cn: c.n, n: D.note };
+  put(id, m); D.a = 0; D.note = ""; $("nchip").classList.remove("set"); amount(); if (innerWidth >= 900) draw();
+  toast(`${c.n}: ${gs(m.a)}`, "Deshacer", () => { put(id, null); D.a = m.a; D.note = m.n; D.x = m.x; draw(); });
+});
+
+// ---------- resumen ----------
+const polar = (r, a) => (r * Math.sin(a)).toFixed(1) + " " + (-r * Math.cos(a)).toFixed(1);
+function summary() {
+  const L = ofMonth(ym), O = L.filter(m => m.x === "o"), I = L.filter(m => m.x === "i"), o = sum(O), i = sum(I), n = daysIn(ym), cur = ym === today().slice(0, 7), td = +today().slice(8);
+  const day = Array.from({ length: n }, () => ({ v: 0, by: {} })); for (const m of O) { const q = day[+m.d.slice(8) - 1]; q.v += m.a; q.by[m.c] = (q.by[m.c] ?? 0) + m.a; }
+  const top = Math.max(1, ...day.map(q => q.v)), R0 = 76, R1 = 146, st = 2 * Math.PI / n;
+  const petal = (a, r, w) => `M${polar(R0, a)}Q${polar((R0 + r) / 2 + 6, a - w)} ${polar(r, a)}Q${polar((R0 + r) / 2 + 6, a + w)} ${polar(R0, a)}Z`;
+  const main = q => Object.entries(q.by).sort((a, b) => b[1] - a[1])[0]?.[0];
+  $("rose").firstChild.innerHTML = `<g fill="none" stroke="#fff" opacity=".2"><path d="${scallop(n, R0 - 4, -8)}${scallop(n, 110, 9)}${scallop(n, R1 + 2, 12)}"/><circle r="${R0 - 2}"/><circle r="94"/><circle r="128"/></g>`
+    + day.map((q, k) => { const a = k * st, on = sel === k; return `<path d="${petal(a, R1, st * .8)}" fill="#fff" opacity="${on ? .28 : .07}"/>` + (q.v ? `<path d="${petal(a, R0 + Math.max(.07, q.v / top) * (R1 - R0), st * .9)}" fill="${color(con({ c: main(q) }))}"/>` : ""); }).join("")
+    + [1, 8, 15, 22, 29].filter(d => d <= n).map(d => `<text transform="translate(${polar(163, (d - 1) * st)})" dy="5" text-anchor="middle" fill="#f3cfd9" font-size="14" font-weight="600">${d}</text>`).join("")
+    + (cur ? `<circle r="4.5" fill="#ffc93c" transform="translate(${polar(R0 - 7, (td - 1) * st)})"/>` : "");
+  const q = sel != null && day[sel];
+  const big = q ? q.v : i - o; $("mid").innerHTML = `<span>${q ? `${sel + 1} de ${mname(ym)}` : "Saldo"}</span><b style="${Math.abs(big) >= 1e8 ? "font-size:15px" : Math.abs(big) >= 1e7 ? "font-size:17px" : Math.abs(big) >= 1e6 ? "font-size:20px" : ""}">${gs(big)}</b><span>${q ? (q.v ? esc(con({ c: main(q) }).n) : "Sin gastos") : o + i ? "del mes" : "sin movimientos"}</span>`;
+  $("cap").textContent = o ? "Cada pétalo es un día. El color es el concepto en que más gastaste. Tócalos." : "Cuando cargues gastos, cada día abrirá su pétalo.";
+  $("two").innerHTML = `<div><small>Ingresos</small><b>${gs(i)}</b></div><div><small>Gastos</small><b>${gs(o)}</b></div>`;
+  let h = "";
+  if (cfg.budget) { const left = cfg.budget - o, rest = n - td + 1, pc = Math.min(100, o / cfg.budget * 100);
+    h += `<div class="block"><h2>${left >= 0 ? (cur ? "Te quedan " : "Te sobraron ") + gs(left) : "Te pasaste por " + gs(-left)}</h2><div class="bar" style="height:16px;border-radius:8px;--c:${left < 0 ? "var(--out)" : pc > 80 ? "#ff9f1c" : "var(--in)"}"><i style="width:${pc}%"></i></div><p class="dim">de un presupuesto de ${gs(cfg.budget)}${cur && left > 0 ? `. Son ${gs(left / rest)} por día hasta fin de mes` : ""}.</p></div>`; }
+  const pm = addM(ym, -1), P = ofMonth(pm).filter(m => m.x === "o" && (!cur || +m.d.slice(8) <= td)), po = sum(P);
+  const cats = (l, t, title, note) => { const by = {}; for (const m of l) by[m.c] = (by[m.c] ?? 0) + m.a; const e = Object.entries(by).sort((a, b) => b[1] - a[1]); return e.length ? `<div class="block"><h2>${title}</h2>${note}${e.map(([c, v]) => { const k = con({ c, cn: l.find(m => m.c === c).cn }); return `<button class="cat" data-cat="${esc(k.n)}" style="--c:${color(k)}"><span class="badge">${ic(k.i)}</span><b>${esc(k.n)}<small>${Math.round(v / t * 100)}%</small></b><b class="r">${gs(v)}</b><span class="bar"><i style="width:${v / e[0][1] * 100}%"></i></span></button>`; }).join("")}</div>` : ""; };
+  const diff = po && o ? Math.round((o / po - 1) * 100) : null;
+  h += cats(O, o, "En qué gastaste", diff == null ? "" : `<p class="dim">${diff === 0 ? "Igual" : Math.abs(diff) + "% " + (diff > 0 ? "más" : "menos")} que en ${mname(pm)}${cur ? " a esta altura del mes" : ""}.</p>`) + cats(I, i, "De dónde entró", "");
+  const six = Array.from({ length: 6 }, (_, k) => addM(ym, k - 5)).map(k => { const l = ofMonth(k); return { k, o: sum(l.filter(m => m.x === "o")), i: sum(l.filter(m => m.x === "i")) }; }), mx = Math.max(1, ...six.flatMap(s => [s.o, s.i]));
+  if (six.some(s => s.o + s.i)) h += `<div class="block"><h2>Últimos 6 meses</h2><div class="six">${six.map(s => `<button data-ym="${s.k}" class="${s.k === ym ? "on" : ""}" aria-label="${mname(s.k)}: gastos ${gs(s.o)}, ingresos ${gs(s.i)}"><span><i style="height:${s.o / mx * 100}%"></i><i style="height:${s.i / mx * 100}%"></i></span>${mname(s.k).slice(0, 3)}</button>`).join("")}</div><p class="key"><span style="--c:var(--out)">Gastos</span><span style="--c:var(--in)">Ingresos</span></p></div>`;
+  $("rbody").innerHTML = h || `<div class="empty">${ic("chart-pie-slice")}<p>Aún no hay nada en ${mname(ym)}.</p><button class="go" data-go="cargar">Cargar un movimiento</button></div>`;
+}
+const spoke = e => { const r = $("rose").getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, n = daysIn(ym); if (Math.hypot(x, y) < r.width * .2) return null; return Math.round(((Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI / n)) % n; };
+$("rose").addEventListener("click", e => { const k = spoke(e); sel = k === sel ? null : k; summary(); });
+$("rose").addEventListener("pointermove", e => { if (!e.buttons && e.pointerType !== "mouse") return; const k = spoke(e); if (k !== sel) { sel = k; summary(); } });
+$("rbody").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ym) { ym = b.dataset.ym; sel = null; month(); } else if (b.dataset.cat) { $("q").value = b.dataset.cat; show("lista"); } else if (b.dataset.go) show(b.dataset.go); });
+
+// ---------- movimientos ----------
+const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function list() {
+  const q = plain($("q").value.trim()), L = ofMonth(ym).filter(m => !q || plain(con(m).n + " " + (m.n ?? "") + " " + m.a + " " + grp(m.a)).includes(q)), days = new Map();
+  for (const m of L) days.has(m.d) ? days.get(m.d).push(m) : days.set(m.d, [m]);
+  $("movs").innerHTML = [...days].map(([d, l]) => { const t = sum(l, m => m.x === "i" ? m.a : -m.a); return `<div class="day"><span>${dayName(d)}</span><span>${t > 0 ? "+" : ""}${gs(t)}</span></div>` + l.map((m, k) => { const c = con(m); return `<button class="mov${k === l.length - 1 ? " z" : ""}" data-id="${esc(m.id)}" style="--c:${color(c)}"><span class="badge">${ic(c.i)}</span><div><p>${esc(c.n)}</p>${m.n ? `<small>${esc(m.n)}</small>` : ""}</div><b class="${m.x === "i" ? "in" : ""}">${m.x === "i" ? "+" : ""}${gs(m.a)}</b></button>`; }).join(""); }).join("")
+    || `<div class="empty">${ic("receipt")}<p>${q ? "Nada coincide con tu búsqueda en " : "Sin movimientos en "}${mname(ym)}.</p></div>`;
+}
+$("q").oninput = list;
+$("movs").addEventListener("click", e => { const b = e.target.closest(".mov"); if (b) editMov(movs().find(m => m.id === b.dataset.id)); });
+function editMov(m) {
+  if (!m) return; let x = m.x, c = m.c;
+  const picks = () => { const l = cfg.con.filter(k => k.x === x && (!k.off || k.id === c)); return [...l, ETC[x]].map(k => `<button type="button" class="con" style="--c:${color(k)};width:76px" data-p="${esc(k.id)}"><span class="badge" aria-pressed="${k.id === c}">${ic(k.i)}</span><em>${esc(k.n)}</em></button>`).join(""); };
+  dialog(`<form><h2 tabindex="-1" autofocus style="outline:0">Editar movimiento</h2><label class="f" for="ea">Monto en guaraníes<input class="inp" id="ea" inputmode="numeric" autocomplete="off" value="${grp(m.a)}"></label><div class="acts"><button type="button" class="go alt" data-t="o">Gasto</button><button type="button" class="go alt" data-t="i">Ingreso</button></div><div class="pick" id="ep"></div><label class="f" for="ed">Fecha<input class="inp" id="ed" type="date" max="${today()}" value="${esc(m.d)}"></label><label class="f" for="en">Nota<input class="inp" id="en" maxlength="80" autocomplete="off" value="${esc(m.n)}"></label><div class="acts"><button type="button" class="go alt" id="del">Borrar</button><button class="go">Guardar</button></div></form>`,
+    () => { const a = digits($("ea").value); if (!a) { $("ea").focus(); return false; } const k = con({ c, cn: m.cn }); put(m.id, { ...m, a, x, c, cn: k.n, d: $("ed").value || m.d, n: $("en").value.trim() }); draw(); toast("Cambios guardados"); });
+  const paint = () => { $("ep").innerHTML = picks(); for (const b of all("[data-t]", $("dlg"))) b.style.cssText = b.dataset.t === x ? `background:var(--${x === "o" ? "out" : "in"});color:#fff` : ""; };
+  paint(); $("ea").oninput = money; $("ep").scrollLeft = Math.max(0, $("ep").querySelector("[aria-pressed=true]").offsetLeft - 150);
+  $("ep").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { const s = $("ep").scrollLeft; c = b.dataset.p; paint(); $("ep").scrollLeft = s; } };
+  for (const b of all("[data-t]", $("dlg"))) b.onclick = () => { if (b.dataset.t !== x) { x = b.dataset.t; c = ETC[x].id; paint(); } };
+  $("del").onclick = () => { $("dlg").close(); put(m.id, null); draw(); toast("Movimiento borrado", "Deshacer", () => { put(m.id, m); draw(); }); };
+}
+const money = e => { const v = digits(e.target.value); e.target.value = v ? grp(v) : ""; };
+
+// ---------- ajustes ----------
+function settings() {
+  for (const x of ["o", "i"]) $("c" + x).innerHTML = cfg.con.filter(c => c.x === x && !c.off).map(c => tile(c, "data-e")).join("") + addTile(x);
+  if (!$("ajustes").contains(document.activeElement) || document.activeElement.tagName !== "INPUT") { $("budget").value = cfg.budget ? grp(cfg.budget) : ""; $("q4").innerHTML = cfg.quick.map((a, k) => `<input class="inp" id="qk${k}" inputmode="numeric" autocomplete="off" aria-label="Monto rápido ${k + 1}" value="${grp(a)}">`).join(""); }
+  const n = movs().length; $("datainfo").textContent = (n ? `${n} ${n === 1 ? "movimiento" : "movimientos"} en los últimos 12 meses. ` : "") + "Están solo en este teléfono: si se borra la app, se pierden. " + (lastCopy ? "Última copia: " + dayName(lastCopy).toLowerCase() + "." : "Aún no guardaste ninguna copia."); $("inst").hidden = installed;
+}
+$("budget").oninput = money; $("q4").oninput = money;
+$("savecfg").onclick = () => saveCfg({ budget: digits($("budget").value), quick: cfg.quick.map((a, k) => digits($("qk" + k).value) || a) }, "Ajustes guardados");
+$("ajustes").addEventListener("click", e => { const b = e.target.closest("[data-e],[data-new]"); if (b) b.dataset.new ? editCon(null, b.dataset.new) : editCon(cfg.con.find(c => c.id === b.dataset.e)); });
+function editCon(c, x) {
+  let i = c?.i ?? "receipt", k = c?.c ?? cfg.con.length % COL.length; x = c?.x ?? x;
+  dialog(`<form><h2>${c ? "Editar concepto" : x === "o" ? "Nuevo concepto de gasto" : "Nuevo concepto de ingreso"}</h2><input class="inp" id="cn" maxlength="24" placeholder="Nombre" aria-label="Nombre" autocomplete="off" value="${esc(c?.n)}"><div class="pick" id="cc"></div><div class="icons" id="cii"></div><div class="acts">${c ? '<button type="button" class="go alt" id="cdel">Quitar</button>' : '<button type="button" class="go alt" data-x>Cancelar</button>'}<button class="go">Guardar</button></div></form>`,
+    () => { const n = $("cn").value.trim(); if (!n) { $("cn").focus(); return false; } const id = c?.id ?? "c" + Date.now().toString(36); saveCfg({ con: c ? cfg.con.map(z => z.id === id ? { ...z, n, i, c: k } : z) : [...cfg.con, { id, n, x, i, c: k }] }); });
+  const paint = () => { $("cc").innerHTML = COL.map((h, z) => `<button type="button" class="badge" style="--c:${h}" data-k="${z}" aria-label="Color ${z + 1}" aria-pressed="${z === k}"></button>`).join(""); $("cii").innerHTML = CICONS.map(z => `<button type="button" data-i="${z}" aria-label="${z}" aria-pressed="${z === i}" ${z === i ? `style="background:${COL[k]};color:#2a0712"` : ""}>${ic(z)}</button>`).join(""); };
+  paint(); $("cc").onclick = e => { const b = e.target.closest("button"); if (b) { k = +b.dataset.k; paint(); } }; $("cii").onclick = e => { const b = e.target.closest("button"); if (b) { i = b.dataset.i; paint(); } };
+  if (c) $("cdel").onclick = () => { $("dlg").close(); saveCfg({ con: cfg.con.map(z => z.id === c.id ? { ...z, off: true } : z) }, "Concepto quitado. Lo ya cargado no cambia."); };
+  else $("cn").focus();
+}
+// Entrega un archivo: en el iPhone abre Compartir (Archivos, WhatsApp, correo); en otros lados lo descarga.
+async function give(name, type, text) {
+  const f = new File([text], name, { type });
+  if (navigator.canShare?.({ files: [f] }) && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === "AbortError") return false; } }
+  const l = document.createElement("a"); l.href = URL.createObjectURL(f); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 1e4); return true;
+}
+const every = async () => { await flush(); return (await db.collection("movs").get()).docs.map(d => d.data()).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.t - b.t); };
+$("csv").onclick = async () => {
+  try { const cell = s => '"' + String(s ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+    await give("mis-finanzas.csv", "text/csv", "\ufeffFecha;Tipo;Concepto;Monto;Nota\n" + (await every()).map(v => [v.d, v.x === "i" ? "Ingreso" : "Gasto", cell(con(v).n), v.a, cell(v.n)].join(";")).join("\n")); }
+  catch { toast("No se pudo crear el archivo"); }
+};
+$("copy").onclick = async () => {
+  try { const l = await every(); if (await give(`mis-finanzas-copia-${today()}.json`, "application/json", JSON.stringify({ app: "mis-finanzas", v: 1, cfg: { con: cfg.con, budget: cfg.budget, quick: cfg.quick }, movs: l }))) { lastCopy = today(); store.set("mf-copy", lastCopy); settings(); toast("Copia lista"); } }
+  catch { toast("No se pudo crear la copia"); }
+};
+$("rest").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { await bring(await f.text()); } catch (x) { toast(x.say ?? "Ese archivo no es una copia de Mis finanzas"); } };
+const isDay = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + "T12:00"));
+const clean = m => m && /^[\w-]{1,80}$/.test(m.id) && isDay(m.d) && Number.isFinite(m.a) && m.a > 0 && m.a <= MAX && (m.x === "o" || m.x === "i") ? { id: m.id, d: m.d, t: Number(m.t) || 0, a: Math.round(m.a), x: m.x, c: String(m.c).slice(0, 80), cn: String(m.cn ?? "").slice(0, 40), n: String(m.n ?? "").slice(0, 80) } : null;
+const cleanCon = c => c && /^[\w-]{1,80}$/.test(c.id) && (c.x === "o" || c.x === "i") && c.n ? { id: c.id, n: String(c.n).slice(0, 24), x: c.x, i: CICONS.includes(c.i) ? c.i : "receipt", c: COL[c.c] ? +c.c : 9, ...(c.off ? { off: true } : {}) } : null;
+// Lo del widget llega así: w=Súper~Comida*id~o~20270101~50000~0*... (nombres de conceptos y después cada carga con el número del suyo)
+function parse(text) {
+  const w = /w=([^\s#]+)/.exec(text); if (!w) return null;
+  const [names, ...l] = w[1].split("*"), N = names.split("~").map(s => decodeURIComponent(s));
+  return l.map(s => s.split("~")).map(([id, x, d, a, k]) => ({ id, x, d: d?.replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3"), a: +a, n: N[k] })).filter(m => m.n && clean({ ...m, c: "x" }));
+}
+async function bring(text) {
+  if (!cfgReady) throw { say: "Aún estoy abriendo tus datos. Prueba en un momento." };
+  const W = parse(text), now = Date.now();
+  if (W) {
+    const seen = new Set((await db.doc("cfg/widget").get()).data()?.ids ?? []), fresh = W.filter(m => !seen.has(m.id)), list = [...cfg.con], ch = [];
+    if (!fresh.length) { toast("Esas cargas ya estaban en la app"); return; }
+    fresh.forEach((m, k) => { let c = plain(m.n) === plain(ETC[m.x].n) ? ETC[m.x] : list.find(c => c.x === m.x && plain(c.n) === plain(m.n)); if (!c) list.push(c = { id: "w" + now.toString(36) + k, n: m.n.slice(0, 24), x: m.x, i: "receipt", c: list.length % COL.length });
+      ch.push(["movs/" + m.id, { id: m.id, d: m.d, t: now + k, a: m.a, x: m.x, c: c.id, cn: c.n, n: "" }]); seen.add(m.id); });
+    await db.varios([...ch, ["cfg/main", { con: list, budget: cfg.budget, quick: cfg.quick }], ["cfg/widget", { ids: [...seen].slice(-3000) }]]);
+    order = null; draw(); toast(fresh.length === 1 ? "1 carga del widget guardada" : fresh.length + " cargas del widget guardadas"); return;
+  }
+  const j = JSON.parse(text); if (j?.app !== "mis-finanzas" || !Array.isArray(j.movs)) throw 0;
+  const l = j.movs.map(clean).filter(Boolean), cs = (j.cfg?.con ?? []).map(cleanCon).filter(Boolean);
+  dialog(`<form><h2>Restaurar copia</h2><p>Trae ${l.length} movimientos y los conceptos de la copia. Lo que ya tienes en la app y no está en la copia se queda.</p><div class="acts"><button type="button" class="go alt" data-x>Cancelar</button><button class="go">Restaurar</button></div></form>`, () => {
+    const ids = new Set(cs.map(c => c.id)), q = (j.cfg?.quick ?? []).map(digits).filter(Boolean);
+    db.varios([...l.map(m => ["movs/" + m.id, m]), ["cfg/main", { con: [...cs, ...cfg.con.filter(c => !ids.has(c.id))], budget: digits(j.cfg?.budget ?? 0), quick: q.length === 4 ? q : cfg.quick }]]).then(() => { order = null; older.clear(); asked.clear(); month(); toast("Copia restaurada"); }, () => toast("No se pudo restaurar"));
+  });
+}
+const pasteBox = () => { dialog(`<form><h2>Pegar cargas del widget</h2><textarea class="inp" id="ptxt" aria-label="Cargas copiadas" placeholder="Mantén presionado aquí y toca Pegar"></textarea><div class="acts"><button type="button" class="go alt" data-x>Cancelar</button><button class="go">Traer</button></div></form>`, () => { const v = $("ptxt").value; if (!parse(v)) { $("ptxt").focus(); toast("Ahí no hay cargas del widget"); return false; } bring(v).catch(x => toast(x.say ?? "No se pudo guardar en el teléfono.")); }); $("ptxt").focus(); };
+$("paste").onclick = async () => { let v = ""; try { v = await navigator.clipboard.readText(); } catch { } parse(v) ? bring(v).catch(x => toast(x.say ?? "No se pudo guardar en el teléfono.")) : pasteBox(); };
+
+// ---------- armazón ----------
+function dialog(html, ok) { const d = $("dlg"); d.innerHTML = html; d.querySelector("form").onsubmit = e => { e.preventDefault(); if (ok() !== false) d.close(); }; const x = d.querySelector("[data-x]"); if (x) x.onclick = () => d.close(); d.showModal(); }
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg") && e.clientY < $("dlg").getBoundingClientRect().top) $("dlg").close(); });
+let tt; function toast(s, act, fn) { clearTimeout(tt); const t = $("toasts"); t.classList.toggle("up", tab === "cargar"); t.innerHTML = `<div class="toast"><span>${esc(s)}</span>${act ? `<button>${act}</button>` : ""}</div>`; if (act) t.querySelector("button").onclick = () => { t.innerHTML = ""; fn(); }; tt = setTimeout(() => t.innerHTML = "", act ? 5000 : 2800); }
+$("nav").innerHTML = [["cargar", "Cargar", "plus-circle"], ["resumen", "Resumen", "chart-pie-slice"], ["lista", "Movimientos", "list-bullets"], ["ajustes", "Ajustes", "sliders-horizontal"]].map(([t, n, i]) => `<button data-tab="${t}">${ic(i)}${n}</button>`).join("");
+$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.tab === "lista") $("q").value = ""; show(b.dataset.tab); };
+const side = () => tab === "cargar" && innerWidth >= 900 ? "resumen" : tab;
+function draw() { const s = side(); if (tab === "cargar" || innerWidth >= 900) entry(); if (s === "resumen") summary(); if (s === "lista") list(); if (s === "ajustes") settings(); }
+function show(t) { if (t === "cargar" && tab !== t) order = null; tab = t; for (const s of all("main>section")) s.classList.toggle("on", s.id === side()); for (const b of all("#nav button")) { b.classList.toggle("on", b.dataset.tab === t); b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); } month(); }
+function month() {
+  for (const h of all(".mname")) { const s = mname(ym); h.textContent = s[0].toUpperCase() + s.slice(1) + (ym.slice(0, 4) === today().slice(0, 4) ? "" : " " + ym.slice(0, 4)); }
+  for (const b of all("[data-m='1']")) b.disabled = ym >= today().slice(0, 7);
+  if (db && ym + "-01" < WINDOW && !asked.has(ym)) { asked.add(ym); const k = ym; db.collection("movs").where("d", ">=", k + "-01").where("d", "<=", k + "-31").get().then(s => { for (const d of s.docs) older.set(d.id, d.data()); memo = null; draw(); }, () => { asked.delete(k); toast("No pude traer ese mes"); }); }
+  draw();
+}
+for (const b of all("[data-m]")) b.onclick = () => { ym = addM(ym, +b.dataset.m); sel = null; month(); };
+let wide = innerWidth >= 900; addEventListener("resize", () => { if (wide !== innerWidth >= 900) { wide = !wide; show(tab); } });
+setInterval(sub, 3000);
+let hid = 0, seen = today(); document.addEventListener("visibilitychange", () => { if (document.hidden) { hid = Date.now(); return; } if (Date.now() - hid > 3e5) D.date = null; if (seen !== today()) { if (ym === seen.slice(0, 7)) ym = today().slice(0, 7); seen = today(); } flush(); month(); });
+// Los datos: primero lo último que se vio (al instante), después la base del teléfono.
+async function connect() {
+  try { db = await abrirDatos(); } catch { trouble = "No se pudo escribir"; toast("No puedo guardar en este navegador. Abre la app fuera del modo privado."); return; }
+  db.doc("cfg/main").onSnapshot(s => { if (s.exists) { const v = s.data(); cfg = { con: v.con ?? BASE, budget: v.budget ?? 0, quick: v.quick?.length === 4 ? v.quick : cfg.quick }; } const first = !cfgReady; cfgReady = true; cache(); if (first && !D.a) order = null; if (!$("dlg").open) draw(); });
+  db.collection("movs").where("d", ">=", WINDOW).onSnapshot(s => { const first = !heard; heard = true; rows = new Map(s.docs.map(d => [d.id, d.data()])); memo = null; cache(); if (first && !D.a) order = null; if (!$("dlg").open) draw(); });
+  flush(); navigator.storage?.persist?.().catch(() => {});
+  arrive();
+}
+// Abierta desde el widget con cargas: se guardan acá, o se copian para la app instalada.
+function arrive() {
+  const h = location.hash, W = parse(h); if (!W) return; history.replaceState(null, "", location.pathname);
+  if (!W.length) return toast("El widget no tiene cargas para pasar");
+  const go = () => bring(h).catch(x => toast(x.say ?? "No se pudo guardar en el teléfono."));
+  if (installed) return go();
+  dialog(`<form><h2>${W.length === 1 ? "1 carga" : W.length + " cargas"} del widget</h2><p>¿Tienes la app instalada en tu pantalla de inicio? Copia las cargas, abre la app y en Ajustes toca "Pegar cargas del widget".</p><button type="button" class="go" id="cpy">Copiar para la app</button><button class="go alt">Guardar en este navegador</button></form>`, go);
+  $("cpy").onclick = async () => { try { await navigator.clipboard.writeText(h.slice(1)); $("dlg").close(); toast("Copiado. Ahora abre la app instalada."); } catch { toast("No se pudo copiar"); } };
+}
+const route = h => { if (h === "gasto" || h === "ingreso") { D.x = h === "ingreso" ? "i" : "o"; return "cargar"; } return h === "resumen" ? h : null; };
+addEventListener("hashchange", () => { if (parse(location.hash)) return arrive(); const t = route(location.hash.slice(1)); if (t) show(t); });
+show(route(location.hash.slice(1)) ?? "cargar"); connect();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!installed && /iPhone|iPad/.test(navigator.userAgent) && !parse(location.hash) && !store.get("mf-inst", 0)) { store.set("mf-inst", 1);
+  dialog(`<form><h2>Instala la app primero</h2><p>1. Toca <b>Compartir</b> en Safari.<br>2. Elige <b>Agregar a inicio</b>.<br>3. Ábrela desde el ícono nuevo y empieza a cargar ahí.</p><p class="dim">La app instalada guarda sus datos aparte de Safari, por eso conviene instalarla antes de cargar.</p><button class="go">Entendido</button></form>`, () => {}); }
+}
+</script>
+</body>
+</html>
